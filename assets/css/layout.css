@@ -8,7 +8,6 @@
   }
 
   app-container {
-    --min-row-size: 1px;
     display: grid;
     overflow: hidden;
     /* grid-template-rows:
@@ -40,6 +39,31 @@
       /* Hide when the page leaves it empty (no data, no placeholder). */
       &:empty {
         display: none;
+      }
+    }
+
+    app-container {
+      display: grid;
+      block-size: 100dvb;
+      overflow: hidden;
+      grid-auto-rows: max-content;
+    
+      &:has(> main:not(:empty)) {
+        grid-template-rows: minmax(0, 1fr);
+        row-gap: 0;
+    
+        > main {
+          grid-row: 1;
+          overflow: auto;
+        }
+    
+        > :has(~ main) {
+          grid-row: calc(sibling-index() - sibling-count() - 2);
+        }
+    
+        > main ~ * {
+          grid-row: sibling-index();
+        }
       }
     }
 
