@@ -42,31 +42,6 @@
       }
     }
 
-    app-container {
-      display: grid;
-      block-size: 100dvb;
-      overflow: hidden;
-      grid-auto-rows: max-content;
-    
-      &:has(> main:not(:empty)) {
-        grid-template-rows: minmax(0, 1fr);
-        row-gap: 0;
-    
-        > main {
-          grid-row: 1;
-          overflow: auto;
-        }
-    
-        > :has(~ main) {
-          grid-row: calc(sibling-index() - sibling-count() - 2);
-        }
-    
-        > main ~ * {
-          grid-row: sibling-index();
-        }
-      }
-    }
-
     header {
       display: grid;
       grid-column: 1 / -1;
