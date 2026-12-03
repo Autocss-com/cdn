@@ -8,6 +8,7 @@
   }
 
   app-container {
+    --min-row-size: 1px;
     display: grid;
     overflow: hidden;
     grid-template-rows:
