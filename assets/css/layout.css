@@ -11,22 +11,27 @@
     --min-row-size: 1px;
     display: grid;
     overflow: hidden;
-    grid-template-rows:
+    /* grid-template-rows:
       auto
       auto
       auto
       minmax(0, 1fr)
       auto
       auto
-      auto;
+      auto; */
     grid-auto-rows: auto;
     height: 100dvb;
     /* grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto; */
     --min-row-size: 1rem;
-    grid-template-columns: repeat(
+    grid-template-rows:
+      repeat(
+        auto-fit,
+        minmax(min(var(--min-row-size), 100%), 1fr)
+      );
+    /* grid-template-columns: repeat(
       auto-fit,
       minmax(min(var(--min-row-size), 100%), 1fr)
-    );
+    ); */
 
     app-banner {
       display: grid;
