@@ -15,21 +15,21 @@ app-container {
   grid-auto-rows: max-content;
   container-type: inline-size;
 
-  > aside {
-    /* Keep the resized sidebar within the current shell width. */
-    min-inline-size: 5rem;
-    max-inline-size: 100cqi;
-    overflow: hidden;
-    resize: horizontal;
-
-    /* Move the native resize handle to the lower-left corner. */
-    direction: rtl;
-
-    /* Preserve the direction of left-to-right child content. */
-    > :where(:dir(ltr)) {
-      direction: ltr;
+    > aside {
+      /* Keep the resized sidebar within the current shell width. */
+      min-inline-size: 5rem;
+      max-inline-size: 100cqi;
+      overflow: hidden;
+      resize: horizontal;
+  
+      /* Move the native resize handle to the lower-left corner. */
+      direction: rtl;
+  
+      /* Preserve the direction of left-to-right child content. */
+      > :where(:dir(ltr)) {
+        direction: ltr;
+      }
     }
-  }
 
     /* Create the flexible row and column when main has content. */
     &:has(> main:not(:empty)) {
@@ -62,13 +62,6 @@ app-container {
         grid-row: var(--track);
         grid-column: calc(-1 - sibling-count()) / calc(sibling-count() + 1);
       }
-  
-      /* Move nav into main’s row at the desktop breakpoint. */
-      @container (inline-size >= 48rem) {
-        > nav {
-          grid-area: 1 / var(--track);
-        }
-      }
     }
   
     header {
@@ -86,6 +79,13 @@ app-container {
       app-user {
         padding-block: 0.5rem;
         padding-inline: 1rem;
+      }
+    }
+
+    /* Move nav into main’s row at the desktop breakpoint. */
+    @container (inline-size >= 48rem) {
+    nav {
+        grid-area: 1 / var(--track);
       }
     }
 
