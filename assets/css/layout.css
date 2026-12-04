@@ -7,31 +7,29 @@
     overflow: hidden;
   }
 
-  app-container {
-    display: grid;
-    overflow: hidden;
-    /* grid-template-rows:
-      auto
-      auto
-      auto
-      minmax(0, 1fr)
-      auto
-      auto
-      auto; */
-    grid-auto-rows: auto;
-    height: 100dvb;
-    /* grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto; */
-    --min-row-size: 1rem;
-    grid-template-rows:
-      repeat(
-        auto-fit,
-        minmax(min(var(--min-row-size), 100%), 1fr)
-      );
-    /* grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(var(--min-row-size), 100%), 1fr)
-    ); */
+app-container {
+  display: grid;
+  block-size: 100dvb;
+  overflow: hidden;
+  grid-auto-rows: max-content;
 
+  &:has(> main:not(:empty)) {
+    grid-template-rows: minmax(0, 1fr);
+    row-gap: 0;
+
+    > main {
+      grid-row: 1;
+      overflow: auto;
+    }
+
+    > :has(~ main) {
+      grid-row: calc(sibling-index() - sibling-count() - 2);
+    }
+
+    > main ~ * {
+      grid-row: sibling-index();
+    }
+  }
     app-banner {
       display: grid;
       justify-items: center;
