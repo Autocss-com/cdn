@@ -9,27 +9,38 @@
 
 app-container {
   display: grid;
+
+  /* Size the shell to the viewport and clip overflow at its edges. */
   block-size: 100dvb;
   overflow: hidden;
+
+  /* Size implicit rows to their content. */
   grid-auto-rows: max-content;
 
-  &:has(> main:not(:empty)) {
-    grid-template-rows: minmax(0, 1fr);
-    row-gap: 0;
-
-    > main {
-      grid-row: 1;
-      overflow: auto;
+    /* Create the flexible row only when main has content. */
+    &:has(> main:not(:empty)) {
+      grid-template-rows: minmax(0, 1fr);
+  
+      /* Keep empty implicit rows from adding gaps. */
+      row-gap: 0;
+  
+      > main {
+        /* Fill the remaining space and scroll when content overflows. */
+        grid-row: 1;
+        overflow: auto;
+      }
+  
+      /* Place siblings before main in DOM order using negative grid lines. */
+      > :has(~ main) {
+        /* Start at -3 or earlier. Line -2 is the start of main’s row. */
+        grid-row: calc(sibling-index() - sibling-count() - 2);
+      }
+  
+      /* Place later siblings after main in DOM order. */
+      > main ~ * {
+        grid-row: sibling-index();
+      }
     }
-
-    > :has(~ main) {
-      grid-row: calc(sibling-index() - sibling-count() - 2);
-    }
-
-    > main ~ * {
-      grid-row: sibling-index();
-    }
-  }
     app-banner {
       display: grid;
       justify-items: center;
