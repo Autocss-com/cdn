@@ -8,49 +8,53 @@
   }
 
 app-container {
+  /* Keep the shell within the viewport on both axes. */
   display: grid;
-
-  /* Size the shell to the viewport and clip overflow at its edges. */
   block-size: 100dvb;
+  inline-size: 100dvi;
   overflow: hidden;
 
-  /* Size implicit rows to their content. */
+  /* Let implicit rows size to their content. */
   grid-auto-rows: max-content;
 
-    /* Create the flexible row only when main has content. */
+    /* Create the flexible center only when main has content. */
     &:has(> main:not(:empty)) {
-      grid-template-rows: minmax(0, 1fr);
+      /* Define one explicit row and one explicit column for main. */
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   
-      /* Keep empty implicit rows from adding gaps. */
-      row-gap: 0;
+      /* Size sidebar columns to their content and keep empty tracks gapless. */
+      grid-auto-columns: max-content;
+      gap: 0;
   
       > main {
-        /* Fill the remaining space and scroll when content overflows. */
-        grid-row: 1;
+        /* Fill the remaining space on both axes and scroll on overflow. */
+        grid-area: 1 / 1;
         overflow: auto;
       }
   
-      /* Place siblings before main in DOM order using negative grid lines. */
+      /* Give earlier siblings negative track positions in DOM order.
+         Line -2 starts main’s track, so these start at -3 or earlier. */
       > :has(~ main) {
-        /* Start at -3 or earlier. Line -2 is the start of main’s row. */
-        grid-row: calc(sibling-index() - sibling-count() - 2);
+        --track: calc(sibling-index() - sibling-count() - 2);
       }
   
-      /* Place later siblings after main in DOM order. */
+      /* Give later siblings positive track positions after main. */
       > main ~ * {
-        grid-row: sibling-index();
+        --track: sibling-index();
+      }
+  
+      /* Keep nav and aside in main’s row, in their calculated columns. */
+      > :is(nav, aside) {
+        grid-area: 1 / var(--track);
+      }
+  
+      /* Put every other child in its own full-width row.
+         Calculate the span from the sibling count to cover implicit columns. */
+      > :not(main, nav, aside) {
+        grid-row: var(--track);
+        grid-column: calc(-1 - sibling-count()) / calc(sibling-count() + 1);
       }
     }
-    app-banner {
-      display: grid;
-      justify-items: center;
-
-      /* Hide when the page leaves it empty (no data, no placeholder). */
-      &:empty {
-        display: none;
-      }
-    }
-
     header {
       display: grid;
       grid-column: 1 / -1;
