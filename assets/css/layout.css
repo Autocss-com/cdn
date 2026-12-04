@@ -8,53 +8,69 @@
   }
 
 app-container {
-  /* Keep the shell within the viewport on both axes. */
   display: grid;
   block-size: 100dvb;
   inline-size: 100dvi;
   overflow: hidden;
-
-  /* Let implicit rows size to their content. */
   grid-auto-rows: max-content;
+  container-type: inline-size;
 
-    /* Create the flexible center only when main has content. */
+  > aside {
+    /* Keep the resized sidebar within the current shell width. */
+    min-inline-size: 5rem;
+    max-inline-size: 100cqi;
+    overflow: hidden;
+    resize: horizontal;
+
+    /* Move the native resize handle to the lower-left corner. */
+    direction: rtl;
+
+    /* Preserve the direction of left-to-right child content. */
+    > :where(:dir(ltr)) {
+      direction: ltr;
+    }
+  }
+
+    /* Create the flexible row and column when main has content. */
     &:has(> main:not(:empty)) {
-      /* Define one explicit row and one explicit column for main. */
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  
-      /* Size sidebar columns to their content and keep empty tracks gapless. */
       grid-auto-columns: max-content;
       gap: 0;
   
       > main {
-        /* Fill the remaining space on both axes and scroll on overflow. */
         grid-area: 1 / 1;
         overflow: auto;
       }
   
-      /* Give earlier siblings negative track positions in DOM order.
-         Line -2 starts main’s track, so these start at -3 or earlier. */
+      /* Place earlier siblings before main’s start line (-2). */
       > :has(~ main) {
         --track: calc(sibling-index() - sibling-count() - 2);
       }
   
-      /* Give later siblings positive track positions after main. */
+      /* Place later siblings after main in DOM order. */
       > main ~ * {
         --track: sibling-index();
       }
   
-      /* Keep nav and aside in main’s row, in their calculated columns. */
-      > :is(nav, aside) {
+      /* Keep aside in main’s row. */
+      > aside {
         grid-area: 1 / var(--track);
       }
   
-      /* Put every other child in its own full-width row.
-         Calculate the span from the sibling count to cover implicit columns. */
-      > :not(main, nav, aside) {
+      /* Give other children content-height, full-width rows. */
+      > :not(main, aside) {
         grid-row: var(--track);
         grid-column: calc(-1 - sibling-count()) / calc(sibling-count() + 1);
       }
+  
+      /* Move nav into main’s row at the desktop breakpoint. */
+      @container (inline-size >= 48rem) {
+        > nav {
+          grid-area: 1 / var(--track);
+        }
+      }
     }
+  
     header {
       display: grid;
       grid-column: 1 / -1;
