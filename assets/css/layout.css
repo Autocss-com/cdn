@@ -31,30 +31,6 @@
       overflow-y: auto;
     }
 
-    /* Text spacing */
-    main article,
-    aside {
-      h1,
-      h2,
-      h3 {
-        margin-inline: 1rem;
-        padding-block: 1rem;
-      }
-
-      p {
-        margin-inline: 1rem;
-        padding-block-end: 1rem;
-      }
-
-      ul,
-      li {
-        display: grid;
-        list-style-type: none;
-        padding-inline: 1rem;
-        padding-block-end: 1rem;
-      }
-    }
-
     /* State machine: a label that directly wraps a radio or checkbox. The input
        covers the label, invisible but still focusable. */
     label:has(> input:is([type="radio"], [type="checkbox"]):not([hidden])) {
