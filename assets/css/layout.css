@@ -45,12 +45,20 @@
         margin-inline: 1rem;
         padding-block-end: 1rem;
       }
+
+      ul,
+      li {
+        display: grid;
+        list-style-type: none;
+        padding-inline: 1rem;
+        padding-block-end: 1rem;
+      }
     }
 
     /* State machine: a label that directly wraps a radio or checkbox. The input
        covers the label, invisible but still focusable. */
     label:has(> input:is([type="radio"], [type="checkbox"]):not([hidden])) {
-      display: grid;
+      display: inline-grid;
       position: relative;
       /* place-items: center;
      min-block-size: 2.75rem; */
@@ -107,11 +115,16 @@
     }
 
     nav {
+      /* Tabs stacked */
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: max-content;
-      justify-content: end;
+      align-content: start;
       gap: 0.5rem;
+
+      /* Narrow: tabs side by side, wrapping onto more rows when they don't fit */
+      @container (inline-size < 48rem) {
+        display: block;
+        text-align: end;
+      }
 
       /* Hide when every descendant is empty. */
       &:not(:has(:not(:empty))) {
@@ -126,16 +139,6 @@
         outline: 0.0625rem solid currentColor;
         outline-offset: -0.0625rem;
       } */
-
-      /* Vertical styles: app-container is wide */
-      @container (inline-size >= 48rem) {
-        grid-auto-flow: row;
-        grid-template-columns: minmax(0, 1fr);
-
-        justify-content: stretch;
-        justify-items: stretch;
-        align-content: start;
-      }
     }
 
     main {
@@ -173,14 +176,6 @@
         }
         section:not(:has(:not(:empty))) {
           display: none;
-        }
-
-        ul,
-        li {
-          display: grid;
-          list-style-type: none;
-          padding-inline: 1rem;
-          padding-block-end: 1rem;
         }
 
         /* Data table — two separate <ul>s. HEAD (aria-hidden) carries the column
