@@ -7,63 +7,87 @@
     overflow: hidden;
   }
 
-app-container {
-  display: grid;
-  block-size: 100dvb;
-  inline-size: 100dvi;
-  overflow: hidden;
-  grid-auto-rows: max-content;
-  container-type: inline-size;
+  app-container {
+    display: grid;
+    overflow: hidden;
+    container-type: inline-size;
+    /* Rows and columns come from the visible children, in HTML order: any
+       number, LTR or RTL. main (below) takes the space that is left. */
+    grid-auto-rows: auto;
+    grid-template-columns: repeat(auto-fill, minmax(0, auto));
+    align-content: start;
+    height: 100dvb;
 
-    > aside {
-      /* Keep the resized sidebar within the current shell width. */
-      min-inline-size: 5rem;
-      max-inline-size: 100cqi;
-      overflow: hidden;
-      resize: horizontal;
-  
-      /* Move the native resize handle to the lower-left corner. */
-      direction: rtl;
-  
-      /* Preserve the direction of left-to-right child content. */
-      > :where(:dir(ltr)) {
-        direction: ltr;
+    /* Narrow: one child per row */
+    @container (inline-size < 48rem) {
+      > * {
+        grid-column: 1 / -1;
       }
     }
 
-    /* Create the flexible row and column when main has content. */
-    &:has(> main:not(:empty)) {
-      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-      grid-auto-columns: max-content;
-      gap: 0;
-  
-      > main {
-        grid-area: 1 / 1;
-        overflow: auto;
+    /* Make scrollable */
+    main article,
+    aside section {
+      overflow-y: auto;
+    }
+
+    /* Text spacing */
+    main article,
+    aside {
+      h1,
+      h2,
+      h3 {
+        margin-inline: 1rem;
+        padding-block: 1rem;
       }
-  
-      /* Place earlier siblings before main’s start line (-2). */
-      > :has(~ main) {
-        --track: calc(sibling-index() - sibling-count() - 2);
-      }
-  
-      /* Place later siblings after main in DOM order. */
-      > main ~ * {
-        --track: sibling-index();
-      }
-  
-      /* Keep aside in main’s row. */
-      > aside {
-        grid-area: 1 / var(--track);
-      }
-  
-      /* Give other children content-height, full-width rows. */
-      > :not(main, aside) {
-        grid-row: var(--track);
-        grid-column: calc(-1 - sibling-count()) / calc(sibling-count() + 1);
+
+      p {
+        margin-inline: 1rem;
+        padding-block-end: 1rem;
       }
     }
-  
+
+    /* State machine: a label that directly wraps a radio or checkbox. The input
+       covers the label, invisible but still focusable. */
+    label:has(> input:is([type="radio"], [type="checkbox"]):not([hidden])) {
+      display: grid;
+      position: relative;
+      /* place-items: center;
+     min-block-size: 2.75rem; */
+      padding-block: 0.5rem;
+      padding-inline: 1rem;
+      cursor: pointer;
+
+      /* Chosen */
+      &:has(> :checked) {
+        background-color: var(--bg-selected);
+        color: var(--fg-emphasis);
+      }
+
+      > input {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+
+        inline-size: 100%;
+        block-size: 100%;
+
+        opacity: 0;
+        cursor: inherit;
+      }
+    }
+
+    app-banner {
+      display: grid;
+      grid-column: 1 / -1;
+      justify-items: center;
+
+      /* Hide when the page leaves it empty (no data, no placeholder). */
+      &:empty {
+        display: none;
+      }
+    }
+
     header {
       display: grid;
       grid-column: 1 / -1;
@@ -82,13 +106,6 @@ app-container {
       }
     }
 
-    /* Move nav into main’s row at the desktop breakpoint. */
-    @container (inline-size >= 48rem) {
-    nav {
-        grid-area: 1 / var(--track);
-      }
-    }
-
     nav {
       display: grid;
       grid-auto-flow: column;
@@ -101,28 +118,6 @@ app-container {
         display: none;
       }
 
-      label {
-        display: grid;
-        position: relative;
-        /* place-items: center;
-       min-block-size: 2.75rem; */
-        padding-block: 0.5rem;
-        padding-inline: 1rem;
-        cursor: pointer;
-
-        > input {
-          position: absolute;
-          z-index: 1;
-          inset: 0;
-
-          inline-size: 100%;
-          block-size: 100%;
-
-          opacity: 0;
-          cursor: inherit;
-        }
-      }
-
       /* NOTE (known, pre-token): nav state still uses a neutral color-mix, not
          the accent tokens. The data rows below DO use --bg-hover/--bg-selected.
          Migrate nav to the tokens when this rule is next touched.
@@ -132,8 +127,8 @@ app-container {
         outline-offset: -0.0625rem;
       } */
 
-      /* Vertical styles */
-      &:has(> label:last-child > input[type="checkbox"]:checked) {
+      /* Vertical styles: app-container is wide */
+      @container (inline-size >= 48rem) {
         grid-auto-flow: row;
         grid-template-columns: minmax(0, 1fr);
 
@@ -147,11 +142,14 @@ app-container {
       display: grid;
       overflow: hidden;
       grid-template-rows: minmax(0, 1fr);
+      /* Ask for the full width and height, whatever the content. The row and
+         column can shrink, so main gets what its siblings leave. */
+      contain: size;
+      contain-intrinsic-inline-size: 100cqi;
+      contain-intrinsic-block-size: 100dvb;
 
       article {
         display: grid;
-        /* Make scrollable */
-        overflow-y: auto;
         align-content: start;
 
         section {
@@ -175,18 +173,6 @@ app-container {
         }
         section:not(:has(:not(:empty))) {
           display: none;
-        }
-
-        h1,
-        h2,
-        h3 {
-          margin-inline: 1rem;
-          padding-block: 1rem;
-        }
-
-        p {
-          margin-inline: 1rem;
-          padding-block-end: 1rem;
         }
 
         ul,
@@ -253,16 +239,12 @@ app-container {
       display: grid;
       /* Hide by default */
       display: none;
+      overflow: hidden;
+      align-content: start;
 
-      /* Reveal only when a row is selected — i.e. the edit form's fieldset has
-         been populated from the selected record. */
-      &:has(form fieldset:not(:empty)) {
+      /* Show when any descendant is not empty */
+      &:has(:not(:empty)) {
         display: grid;
-      }
-
-      p {
-        margin-inline: 1rem;
-        padding-block-end: 1rem;
       }
     }
 
